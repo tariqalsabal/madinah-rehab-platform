@@ -2,7 +2,12 @@
 --  27_utl_smtp.sql : إرسال مباشر عبر UTL_SMTP (يتجاوز طابور APEX والجلسات كلياً)
 --  -----------------------------------------------------------------------------
 --  يعمل من الـ Triggers/ORDS/jobs مباشرةً — لا يحتاج جلسة APEX ولا security group.
---  متطلّبات: (أ) ACL للسكيمة WKSP_MCW، (ب) تفعيل SMTP AUTH + App Password في M365.
+--  المُرسِل: صندوق عام  no_replay@mcw.sa  (لا بريد شخصي).
+--  متطلّبات: (أ) ACL للسكيمة WKSP_MCW [تم].
+--           (ب) إنشاء صندوق  no_replay@mcw.sa  في M365 [تم].
+--           (ج) تفعيل Authenticated SMTP له [تم — اختفى خطأ 5.7.139]:
+--               Set-CASMailbox -Identity no_replay@mcw.sa -SmtpClientAuthenticationDisabled $false
+--           (د) تسجيل دخول أول مرة لإكمال إعداد الحساب + كلمة مرور صحيحة في c_pass.
 -- =============================================================================
 
 -- ── الخطوة 1: ACL للسكيمة WKSP_MCW (تُنفَّذ بحساب ADMIN) ──────────────────────
@@ -36,9 +41,12 @@ CREATE OR REPLACE PROCEDURE RE_SEND_SMTP(
 ) IS
   c_host CONSTANT VARCHAR2(100) := 'smtp.office365.com';
   c_port CONSTANT PLS_INTEGER  := 587;
-  c_user CONSTANT VARCHAR2(100) := 'tareq.alsabal@mcw.sa';
-  c_pass CONSTANT VARCHAR2(100) := '<ضع_App_Password_هنا>';   -- ← App Password من M365
-  c_from CONSTANT VARCHAR2(100) := 'tareq.alsabal@mcw.sa';
+  -- مُرسِل عام (no-reply) لا بريد شخصي. يجب أن يكون صندوقاً حقيقياً في M365
+  -- مفعّلاً له Authenticated SMTP. الاسم الظاهر للمستلم = "منصة التأهيل".
+  c_user CONSTANT VARCHAR2(100) := 'no_replay@mcw.sa';        -- مطابق تماماً لاسم الصندوق في M365
+  c_pass CONSTANT VARCHAR2(100) := '<ضع_كلمة_مرور_الصندوق>';  -- ← كلمة مرور no_replay (أو App Password)
+  c_from CONSTANT VARCHAR2(100) := 'no_replay@mcw.sa';
+  c_fnm  CONSTANT VARCHAR2(100) := 'وَصل | منصة التأهيل والتوظيف';   -- الاسم الظاهر للمستلم
   c_bnd  CONSTANT VARCHAR2(40)  := '==BND_MCW_7351==';
   c   UTL_SMTP.CONNECTION;
   rs  UTL_SMTP.REPLIES;                          -- EHLO يُرجع REPLIES (لا REPLY)
@@ -67,6 +75,52 @@ CREATE OR REPLACE PROCEDURE RE_SEND_SMTP(
       l_off := l_off + 2046;
     END LOOP;
   END;
+
+  -- ترميز رأس عربي إلى encoded-words وفق RFC 2047 (تقسيم ≤75 محرفاً لكل كلمة، على حدود محارف UTF-8)
+  FUNCTION enc_hdr(p VARCHAR2) RETURN VARCHAR2 IS
+    l_raw  RAW(8000);
+    l_len  PLS_INTEGER;
+    l_pos  PLS_INTEGER := 1;
+    l_take PLS_INTEGER;
+    l_out  VARCHAR2(8000);
+    l_b    PLS_INTEGER;
+  BEGIN
+    IF p IS NULL THEN RETURN ''; END IF;
+    l_raw := UTL_RAW.CAST_TO_RAW(p);          -- بايتات UTF-8 (charset القاعدة AL32UTF8)
+    l_len := UTL_RAW.LENGTH(l_raw);
+    WHILE l_pos <= l_len LOOP
+      l_take := LEAST(45, l_len - l_pos + 1);  -- 45 بايت → base64 ≈ 60 → كلمة ≈ 72 ≤ 75
+      -- لا تقطع محرفاً متعدد البايتات: تراجع حتى يكون البايت التالي بداية محرف (ليس 10xxxxxx)
+      WHILE l_pos + l_take <= l_len LOOP
+        l_b := TO_NUMBER(RAWTOHEX(UTL_RAW.SUBSTR(l_raw, l_pos + l_take, 1)), 'XX');
+        EXIT WHEN l_b < 128 OR l_b >= 192;
+        l_take := l_take - 1;
+      END LOOP;
+      IF l_out IS NOT NULL THEN l_out := l_out || UTL_TCP.CRLF || ' '; END IF;   -- folding
+      l_out := l_out || '=?UTF-8?B?'
+            || UTL_RAW.CAST_TO_VARCHAR2(UTL_ENCODE.BASE64_ENCODE(UTL_RAW.SUBSTR(l_raw, l_pos, l_take))) || '?=';
+      l_pos := l_pos + l_take;
+    END LOOP;
+    RETURN l_out;
+  END;
+
+  -- ترميز اسم ملف عربي وفق RFC 2231 (filename*=UTF-8'' + percent-encoding)
+  FUNCTION pct(p VARCHAR2) RETURN VARCHAR2 IS
+    l_raw RAW(4000); l_len PLS_INTEGER; l_out VARCHAR2(8000); l_h VARCHAR2(2); l_b PLS_INTEGER;
+  BEGIN
+    IF p IS NULL THEN RETURN 'file'; END IF;
+    l_raw := UTL_RAW.CAST_TO_RAW(p); l_len := UTL_RAW.LENGTH(l_raw);
+    FOR i IN 1 .. l_len LOOP
+      l_h := RAWTOHEX(UTL_RAW.SUBSTR(l_raw, i, 1)); l_b := TO_NUMBER(l_h, 'XX');
+      IF (l_b BETWEEN 48 AND 57) OR (l_b BETWEEN 65 AND 90)
+         OR (l_b BETWEEN 97 AND 122) OR l_b IN (45,46,95) THEN   -- 0-9 A-Z a-z . - _
+        l_out := l_out || CHR(l_b);
+      ELSE
+        l_out := l_out || '%' || l_h;
+      END IF;
+    END LOOP;
+    RETURN l_out;
+  END;
 BEGIN
   c  := UTL_SMTP.OPEN_CONNECTION(c_host, c_port);
   rs := UTL_SMTP.EHLO(c, 'mcw.sa');
@@ -78,9 +132,9 @@ BEGIN
   UTL_SMTP.MAIL(c, c_from);
   UTL_SMTP.RCPT(c, p_to);
   UTL_SMTP.OPEN_DATA(c);
-  wl('From: ' || c_from);
+  wl('From: ' || enc_hdr(c_fnm) || ' <' || c_from || '>');
   wl('To: ' || p_to);
-  wl('Subject: =?UTF-8?B?' || UTL_RAW.CAST_TO_VARCHAR2(UTL_ENCODE.BASE64_ENCODE(UTL_RAW.CAST_TO_RAW(p_subject))) || '?=');
+  wl('Subject: ' || enc_hdr(p_subject));
   wl('MIME-Version: 1.0');
 
   IF p_blob IS NOT NULL AND DBMS_LOB.GETLENGTH(p_blob) > 0 THEN
@@ -91,9 +145,9 @@ BEGIN
     wl('Content-Transfer-Encoding: 8bit');
     wl(''); write_clob(p_html); wl('');
     wl('--' || c_bnd);
-    wl('Content-Type: ' || NVL(p_mime,'application/octet-stream') || '; name="' || NVL(p_filename,'file') || '"');
+    wl('Content-Type: ' || NVL(p_mime,'application/octet-stream') || '; name*=UTF-8' || CHR(39) || CHR(39) || pct(NVL(p_filename,'file')));
     wl('Content-Transfer-Encoding: base64');
-    wl('Content-Disposition: attachment; filename="' || NVL(p_filename,'file') || '"');
+    wl('Content-Disposition: attachment; filename*=UTF-8' || CHR(39) || CHR(39) || pct(NVL(p_filename,'file')));
     wl(''); write_b64(p_blob); wl('');
     wl('--' || c_bnd || '--');
   ELSE
@@ -152,4 +206,4 @@ CREATE OR REPLACE PACKAGE BODY RE_MAIL_PKG AS
 END RE_MAIL_PKG;
 /
 
-PROMPT >> 27_utl_smtp.sql  جاهز. (تذكير: ضع App Password في RE_SEND_SMTP، وأضف ACL لـ WKSP_MCW)
+PROMPT >> 27_utl_smtp.sql  جاهز. (المُرسِل no-reply@mcw.sa — ضع App Password وفعّل SMTP AUTH للصندوق)
