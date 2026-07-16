@@ -55,7 +55,21 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
+        <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" /> أو <span className="h-px flex-1 bg-border" />
+        </div>
+        <div className="space-y-2">
+          <button disabled title="يتطلب إعداد مزوّد OAuth"
+            className="w-full cursor-not-allowed rounded-lg border py-2.5 text-sm font-medium text-muted-foreground opacity-60">
+            الدخول عبر Google
+          </button>
+          <button disabled title="يتطلب إعداد مزوّد OAuth"
+            className="w-full cursor-not-allowed rounded-lg border py-2.5 text-sm font-medium text-muted-foreground opacity-60">
+            الدخول عبر Facebook
+          </button>
+        </div>
+
+        <p className="mt-4 text-center text-sm text-muted-foreground">
           ليس لديك حساب؟ <Link href="/register" className="font-medium text-brand">سجّل الآن</Link>
         </p>
       </div>
