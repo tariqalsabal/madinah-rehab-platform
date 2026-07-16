@@ -40,8 +40,8 @@ export function Header() {
             <img src="/logo.png" alt="شعار الجمعية" className="h-11 w-11 object-contain" />
           </span>
           <span className="leading-tight">
-            <span className="block text-base font-bold">منصة التأهيل والتوظيف</span>
-            <span className="block text-xs text-gold-light">مستودع المدينة المنورة الخيري</span>
+            <span className="block text-xl font-bold tracking-wide">وَصل</span>
+            <span className="block text-[11px] text-gold-light">منصة التأهيل والتوظيف · مستودع المدينة المنورة</span>
           </span>
         </Link>
 

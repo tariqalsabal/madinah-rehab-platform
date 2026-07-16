@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     await transporter.sendMail({
       from: user, // M365 يتطلب أن يطابق المُرسِل الحساب المُصادَق
       to,
-      subject: title || "إشعار من منصة التأهيل والتوظيف",
+      subject: title || "إشعار من وَصل — منصة التأهيل والتوظيف",
       html: buildEmail(badge || "إشعار", title || "حدث جديد", Array.isArray(rows) ? rows : []),
     });
 

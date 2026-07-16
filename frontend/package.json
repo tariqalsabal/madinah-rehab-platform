@@ -2,7 +2,7 @@
   "name": "rehab-employment-platform",
   "version": "0.1.0",
   "private": true,
-  "description": "منصة التأهيل والتوظيف لمستودع المدينة المنورة الخيري - الواجهة الأمامية",
+  "description": "وَصل — منصة التأهيل والتوظيف لمستودع المدينة المنورة الخيري (الواجهة الأمامية)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

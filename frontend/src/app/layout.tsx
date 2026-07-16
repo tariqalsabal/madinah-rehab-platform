@@ -8,9 +8,9 @@ const cairo = Cairo({ subsets: ["arabic", "latin"], variable: "--font-cairo" });
 const tajawal = Tajawal({ subsets: ["arabic"], weight: ["400", "500", "700"], variable: "--font-tajawal" });
 
 export const metadata: Metadata = {
-  title: "منصة التأهيل والتوظيف | مستودع المدينة المنورة الخيري",
+  title: "وَصل | منصة التأهيل والتوظيف",
   description:
-    "ربط المستفيدين بفرص التدريب والتأهيل والتوظيف عبر الشركات والمعاهد وشركات التوظيف والجهات المانحة.",
+    "وَصل يربط المستفيدين بفرص التدريب والتأهيل والتوظيف عبر الشركات والمعاهد وشركات التوظيف والجهات المانحة — من جمعية مستودع المدينة المنورة الخيري.",
   manifest: "/manifest.json",
 };
 
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a href="/contact" className="hover:text-gold-light">تواصل بنا</a>
             </nav>
             <p className="mt-3 text-white/60">
-              © {new Date().getFullYear()} منصة التأهيل والتوظيف — جميع الحقوق محفوظة
+              © {new Date().getFullYear()} وَصل — منصة التأهيل والتوظيف · جميع الحقوق محفوظة
             </p>
           </footer>
         </Providers>
