@@ -16,13 +16,16 @@ export function StatsBand() {
   return (
     <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
       {items.map((it) => (
-        <div key={it.label} className="card-brand flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-light text-brand">
+        <div key={it.label} className="card card-hover group flex items-center gap-3">
+          {/* دائرة الأيقونة تتحوّل من الأخضر إلى الذهبي عند المرور */}
+          <span className="icon-chip">
             <it.icon size={22} />
           </span>
-          <div>
-            <div className="text-2xl font-bold text-brand">{it.value ?? "—"}</div>
-            <div className="text-xs text-muted-foreground">{it.label}</div>
+          <div className="min-w-0">
+            <div className="text-3xl font-bold tabular-nums text-brand transition-colors duration-300 group-hover:text-gold-dark">
+              {it.value ?? "—"}
+            </div>
+            <div className="truncate text-xs font-medium text-muted-foreground">{it.label}</div>
           </div>
         </div>
       ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Menu, X, LogOut, LayoutDashboard, Bell, MessageCircle } from "lucide-react";
@@ -22,7 +22,15 @@ export function Header() {
   const { data: session, status } = useSession();
   const [open, setOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const qc = useQueryClient();
+
+  // النافبار يتقلّص عند التمرير
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const name = (session?.user?.name as string) || "";
   const uid = Number((session as any)?.userId);
   const authed = status === "authenticated" && uid > 0;
@@ -33,23 +41,28 @@ export function Header() {
   const unreadM = convos.data?.reduce((s: number, c: any) => s + Number(c.unread || 0), 0) || 0;
 
   return (
-    <header className="brand-gradient text-white shadow-md">
-      <div className="container flex h-20 items-center justify-between">
+    <header className={`fixed inset-x-0 top-0 z-50 px-4 transition-all duration-300 ${scrolled ? "pt-2" : "pt-4"}`}>
+      <div className={`glass container mx-auto flex items-center justify-between rounded-2xl px-5 transition-all duration-300 ${scrolled ? "h-16" : "h-[72px]"}`}>
         <Link href="/" className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-white/95 shadow">
-            <img src="/logo.png" alt="شعار الجمعية" className="h-11 w-11 object-contain" />
+          <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-white shadow-brand ring-1 ring-gold/30">
+            <img src="/logo.png" alt="شعار الجمعية" className="h-10 w-10 object-contain" />
           </span>
+          <span className="divider-fade hidden h-8 w-px sm:block" />
           <span className="leading-tight">
-            <span className="block text-xl font-bold tracking-wide">وَصل</span>
-            <span className="block text-[11px] text-gold-light">منصة التأهيل والتوظيف · مستودع المدينة المنورة</span>
+            <span className="block text-xl font-bold tracking-wide text-brand-dark">وَصل</span>
+            <span className="block text-[10px] font-medium text-muted-foreground">منصة التأهيل والتوظيف · مستودع المدينة المنورة</span>
           </span>
         </Link>
 
-        <nav className="hidden gap-5 text-[13px] font-medium xl:flex">
-          {NAV.map((n) => <Link key={n.h} href={n.h} className="whitespace-nowrap transition hover:text-gold-light">{n.t}</Link>)}
+        <nav className="hidden gap-1 text-[13px] font-medium xl:flex">
+          {NAV.map((n) => (
+            <Link key={n.h} href={n.h} className="nav-link whitespace-nowrap rounded-lg px-3 py-2 text-brand-dark hover:bg-brand-light/60">
+              {n.t}
+            </Link>
+          ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 text-brand-dark">
           {authed ? (
             <>
               <Link href="/messages" className="relative hidden sm:block" aria-label="الرسائل">
@@ -80,10 +93,10 @@ export function Header() {
                   </div>
                 )}
               </div>
-              <Link href="/dashboard" className="hidden items-center gap-1.5 text-sm hover:text-gold-light sm:flex">
+              <Link href="/dashboard" className="hidden items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm transition-colors duration-300 hover:bg-brand-light/60 hover:text-brand sm:flex">
                 <LayoutDashboard size={16} /> {name?.split("@")[0] || "حسابي"}
               </Link>
-              <button onClick={() => signOut({ callbackUrl: "/" })} className="hidden items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-sm transition hover:bg-white/25 sm:flex">
+              <button onClick={() => signOut({ callbackUrl: "/" })} className="hidden items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-sm transition-all duration-300 hover:border-gold/60 hover:bg-gold-light active:scale-95 sm:flex">
                 <LogOut size={16} /> خروج
               </button>
             </>
@@ -95,14 +108,15 @@ export function Header() {
       </div>
 
       {open && (
-        <nav className="container flex flex-col gap-1 pb-4 text-sm xl:hidden">
-          {NAV.map((n) => <Link key={n.h} href={n.h} onClick={() => setOpen(false)} className="rounded-md px-2 py-2 hover:bg-white/10">{n.t}</Link>)}
-          {authed && <Link href="/dashboard" onClick={() => setOpen(false)} className="rounded-md px-2 py-2 hover:bg-white/10">لوحة التحكم</Link>}
-          {authed && <Link href="/profile" onClick={() => setOpen(false)} className="rounded-md px-2 py-2 hover:bg-white/10">ملفي</Link>}
-          {authed && <Link href="/messages" onClick={() => setOpen(false)} className="rounded-md px-2 py-2 hover:bg-white/10">الرسائل {unreadM > 0 ? `(${unreadM})` : ""}</Link>}
+        <nav className="glass container mx-auto mt-2 flex flex-col gap-1 rounded-2xl p-3 text-sm text-brand-dark xl:hidden">
+          {NAV.map((n) => <Link key={n.h} href={n.h} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 transition-colors duration-300 hover:bg-brand-light/70">{n.t}</Link>)}
+          {authed && <span className="seam-gradient my-1 h-px w-full opacity-30" />}
+          {authed && <Link href="/dashboard" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 transition-colors duration-300 hover:bg-brand-light/70">لوحة التحكم</Link>}
+          {authed && <Link href="/profile" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 transition-colors duration-300 hover:bg-brand-light/70">ملفي</Link>}
+          {authed && <Link href="/messages" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 transition-colors duration-300 hover:bg-brand-light/70">الرسائل {unreadM > 0 ? `(${unreadM})` : ""}</Link>}
           {authed
-            ? <button onClick={() => signOut({ callbackUrl: "/" })} className="rounded-md px-2 py-2 text-right hover:bg-white/10">خروج</button>
-            : <Link href="/login" onClick={() => setOpen(false)} className="rounded-md px-2 py-2 hover:bg-white/10">دخول</Link>}
+            ? <button onClick={() => signOut({ callbackUrl: "/" })} className="rounded-lg px-3 py-2.5 text-right transition-colors duration-300 hover:bg-gold-light">خروج</button>
+            : <Link href="/login" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 transition-colors duration-300 hover:bg-gold-light">دخول</Link>}
         </nav>
       )}
     </header>

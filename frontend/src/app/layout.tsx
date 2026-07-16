@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import { Cairo, Tajawal } from "next/font/google";
+import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { Header } from "@/components/Header";
 
-const cairo = Cairo({ subsets: ["arabic", "latin"], variable: "--font-cairo" });
-const tajawal = Tajawal({ subsets: ["arabic"], weight: ["400", "500", "700"], variable: "--font-tajawal" });
+const ibm = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-ibm",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "وَصل | منصة التأهيل والتوظيف",
@@ -16,11 +20,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${cairo.variable} ${tajawal.variable}`}>
+    <html lang="ar" dir="rtl" className={ibm.variable}>
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <Providers>
           <Header />
-          <main className="container w-full flex-1 py-8">{children}</main>
+          {/* مساحة علوية تُفسح للنافبار العائم */}
+          <main className="container w-full flex-1 pb-8 pt-28">{children}</main>
           <footer className="mt-auto border-t-4 border-t-gold bg-brand-dark py-8 text-center text-sm text-white/90">
             <p className="font-semibold">جمعية مستودع المدينة المنورة الخيري</p>
             <p className="mt-1 text-xs text-white/70">جمعية خيرية غير ربحية — مسجّلة برقم 626 · info@mcw.sa</p>

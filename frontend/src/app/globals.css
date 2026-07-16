@@ -2,19 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
-/* الهوية البصرية مستمدّة من شعار الجمعية: أخضر زمرّدي + ذهبي القمح */
+/* ============================================================================
+   هوية «وَصل» — أخضر زمرّدي + ذهبي القمح
+   الفكرة: الذهبي ليس لوناً مزاحماً، بل «اللُّحمة» التي تصل الأسطح الخضراء —
+   خيط رفيع يلتحم بالحوافّ ويتوهّج عند التفاعل، تجسيداً لاسم المنصة.
+   ========================================================================== */
 :root {
-  --background: 0 0% 100%;
+  --background: 150 20% 97%;        /* لوح مموّه لا أبيض — ليطفو المحتوى فوقه */
+  --surface: 0 0% 100%;             /* أسطح الكاردات */
   --foreground: 146 35% 12%;
-  --primary: 146 64% 33%;          /* #1f8a4c */
+  --primary: 146 64% 33%;           /* #1f8a4c */
   --primary-foreground: 0 0% 100%;
   --muted: 146 30% 96%;
   --muted-foreground: 146 12% 40%;
   --border: 146 20% 88%;
-  --gold: 43 72% 49%;              /* #d7a724 */
+  --gold: 43 72% 49%;               /* #d7a724 */
+
+  --radius: 0.75rem;
+  /* ظلال ملوّنة بالهوية — الظل الأسود يُوسّخ، والملوّن يوحّد */
+  --shadow-brand: 0 4px 16px -2px rgb(19 97 56 / 0.08), 0 2px 6px -2px rgb(19 97 56 / 0.05);
+  --shadow-brand-lg: 0 18px 40px -12px rgb(19 97 56 / 0.18), 0 6px 14px -6px rgb(19 97 56 / 0.08);
 }
 .dark {
   --background: 146 30% 8%;
+  --surface: 146 24% 12%;
   --foreground: 0 0% 96%;
   --primary: 142 55% 48%;
   --primary-foreground: 146 30% 8%;
@@ -24,25 +35,107 @@
 }
 
 * { border-color: hsl(var(--border)); }
+
 body {
-  background: hsl(var(--background));
   color: hsl(var(--foreground));
   direction: rtl;
+  background-color: hsl(var(--background));
+  /* نقاط خضراء دقيقة — عمق بلا ضجيج */
+  background-image: radial-gradient(rgb(19 97 56 / 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  min-height: 100vh;
 }
-/* العناوين بخط تجوّل الأنيق، والنص بخط القاهرة المريح */
-h1, h2, h3 { font-family: var(--font-tajawal), var(--font-cairo), sans-serif; letter-spacing: -0.01em; }
+.dark body { background-image: radial-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px); }
 
-/* حركة ظهور لطيفة لأي عنصر */
+html { scroll-behavior: smooth; }
+
+h1, h2, h3 { letter-spacing: -0.02em; font-weight: 700; }
+
+/* ===== حركات ===== */
 @keyframes re-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .fade-up { animation: re-fade-up 0.6s ease both; }
 
-/* تدرّج هوية الجمعية (أخضر المنارة ← أخضر القمح) */
+/* ===== تدرّجات الهوية ===== */
 .brand-gradient { background-image: linear-gradient(135deg, #136138 0%, #1f8a4c 55%, #5cb335 100%); }
 
-.card { @apply rounded-xl border bg-white p-5 shadow-sm transition dark:bg-muted; }
-.btn-primary { @apply rounded-lg bg-brand px-4 py-2 font-medium text-white shadow-sm transition hover:bg-brand-dark; }
-.btn-gold { @apply rounded-lg bg-gold px-4 py-2 font-semibold text-brand-dark shadow-sm transition hover:bg-gold-dark hover:text-white; }
-.badge { @apply inline-flex items-center rounded-full bg-brand-light px-2.5 py-0.5 text-xs font-medium text-brand-dark; }
-.badge-gold { @apply inline-flex items-center rounded-full bg-gold-light px-2.5 py-0.5 text-xs font-medium text-gold-dark; }
-/* خط ذهبي علوي يميّز البطاقات على هوية الجمعية */
-.card-brand { @apply card border-t-4 border-t-gold; }
+/* اللُّحمة الذهبية: خيط يبدأ أخضر وينتهي ذهبياً */
+.seam-gradient { background-image: linear-gradient(90deg, #1f8a4c 0%, #d7a724 100%); }
+
+/* نص بتدرّج أخضر←ذهبي (للعناوين البارزة) */
+.text-seam {
+  background-image: linear-gradient(90deg, #136138 0%, #1f8a4c 45%, #d7a724 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+
+/* ===== زجاج (للنافبار العائم) ===== */
+.glass {
+  background-color: rgb(255 255 255 / 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgb(215 167 36 / 0.22);        /* حدّ ذهبي شفيف */
+  box-shadow: var(--shadow-brand-lg);
+}
+.dark .glass { background-color: rgb(11 32 21 / 0.75); border-color: rgb(215 167 36 / 0.18); }
+
+/* فاصل رأسي يتلاشى طرفاه (ذهبي) */
+.divider-fade { background-image: linear-gradient(to bottom, transparent, rgb(215 167 36 / 0.55), transparent); }
+
+/* ===== الكاردات ===== */
+/* حدّ أبيض على لوح مموّه = نتوء ناعم؛ وشعرة ذهبية تتوهّج عند المرور */
+.card {
+  @apply relative rounded-2xl border border-white bg-white p-5 transition-all duration-300;
+  box-shadow: var(--shadow-brand);
+}
+.dark .card { @apply border-white/10 bg-[hsl(var(--surface))]; }
+
+.card-hover { @apply hover:-translate-y-1; }
+.card-hover:hover { box-shadow: var(--shadow-brand-lg); border-color: rgb(215 167 36 / 0.45); }
+
+/* بطاقة بلُحمة ذهبية علوية تتمدّد عند المرور */
+.card-brand { @apply card overflow-hidden; }
+.card-brand::before {
+  content: ""; position: absolute; top: 0; right: 0; height: 3px; width: 34%;
+  background-image: linear-gradient(90deg, #d7a724 0%, #1f8a4c 100%);
+  border-radius: 999px; transition: width .4s ease;
+}
+.card-brand:hover::before { width: 100%; }
+
+/* ===== الأزرار ===== */
+.btn-primary {
+  @apply rounded-xl bg-brand px-4 py-2.5 font-semibold text-white transition-all duration-300 active:scale-95;
+  box-shadow: var(--shadow-brand);
+}
+.btn-primary:hover { background-image: linear-gradient(135deg, #136138 0%, #1f8a4c 100%); box-shadow: var(--shadow-brand-lg); }
+
+.btn-gold {
+  @apply rounded-xl bg-gold px-4 py-2.5 font-semibold text-brand-dark transition-all duration-300 active:scale-95;
+  box-shadow: 0 4px 14px -2px rgb(215 167 36 / 0.35);
+}
+.btn-gold:hover { background-image: linear-gradient(135deg, #d7a724 0%, #b6891a 100%); box-shadow: 0 10px 26px -6px rgb(215 167 36 / 0.5); }
+
+/* زرّ شبحي على الأسطح الداكنة */
+.btn-ghost {
+  @apply rounded-xl border border-white/35 bg-white/10 px-4 py-2.5 font-semibold text-white backdrop-blur-sm transition-all duration-300 active:scale-95 hover:border-gold/70 hover:bg-white/20;
+}
+
+/* ===== الشارات ===== */
+.badge { @apply inline-flex items-center rounded-full bg-brand-light px-3 py-1 text-xs font-semibold text-brand-dark; }
+.badge-gold { @apply inline-flex items-center rounded-full bg-gold-light px-3 py-1 text-xs font-semibold text-gold-dark; }
+
+/* ===== رابط بخطّ سفلي ينمو (أخضر←ذهبي) ===== */
+.nav-link { @apply relative transition-colors duration-300; }
+.nav-link::after {
+  content: ""; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+  height: 2px; width: 0; border-radius: 999px;
+  background-image: linear-gradient(90deg, #1f8a4c 0%, #d7a724 100%);
+  transition: width .3s ease;
+}
+.nav-link:hover::after { width: 60%; }
+
+/* ===== أيقونة في دائرة (نمط كاردات الإحصاء) ===== */
+.icon-chip {
+  @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-gold-light transition-all duration-300;
+  background-image: linear-gradient(135deg, #136138 0%, #1f8a4c 100%);
+}
+.group:hover .icon-chip { background-image: linear-gradient(135deg, #1f8a4c 0%, #d7a724 100%); }

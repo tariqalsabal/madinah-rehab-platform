@@ -28,23 +28,43 @@ export default function HomePage() {
 
   return (
     <div className="space-y-16">
-      {/* Hero */}
-      <section className="brand-gradient relative overflow-hidden rounded-3xl p-10 text-center text-white md:p-16">
-        <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-gold/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
-        <span className="relative inline-block rounded-full bg-white/15 px-4 py-1 text-sm">جمعية مستودع المدينة المنورة الخيري</span>
-        <h1 className="relative mt-5 text-3xl font-bold leading-snug md:text-5xl">
-          جسرٌ موثوق بين المستفيدين<br className="hidden md:block" /> وفرص العمل والتأهيل
+      {/* Hero — تدرّج أخضر تعلوه هالات ذهبية، ويختمه خيط «اللُّحمة الذهبية» */}
+      <section className="brand-gradient relative overflow-hidden rounded-3xl p-10 text-center text-white shadow-brand-lg md:p-16">
+        {/* هالات ضوئية ناعمة */}
+        <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-gold/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -right-12 h-64 w-64 rounded-full bg-leaf/25 blur-3xl" />
+        <div className="pointer-events-none absolute left-1/2 top-0 h-40 w-[40rem] -translate-x-1/2 rounded-full bg-gold/10 blur-3xl" />
+        {/* شبكة دقيقة تعطي عمقاً */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,.8) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.8) 1px, transparent 1px)",
+            backgroundSize: "44px 44px",
+          }}
+        />
+
+        <span className="relative inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/10 px-4 py-1.5 text-sm backdrop-blur-sm">
+          <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+          جمعية مستودع المدينة المنورة الخيري
+        </span>
+
+        <h1 className="relative mt-6 text-3xl font-bold leading-[1.25] tracking-tight md:text-5xl">
+          نَصِلُ المستفيدين<br className="hidden md:block" />{" "}
+          <span className="text-gold-light">بفرص العمل والتأهيل</span>
         </h1>
-        <p className="relative mx-auto mt-5 max-w-2xl text-white/85 md:text-lg">
+
+        {/* اللُّحمة الذهبية — خيط يصل طرفَي العنوان */}
+        <span className="seam-gradient relative mx-auto mt-6 block h-[3px] w-28 rounded-full" />
+
+        <p className="relative mx-auto mt-6 max-w-2xl leading-relaxed text-white/85 md:text-lg">
           نربط المستفيدين بالشركات والمعاهد وشركات التوظيف والجهات المانحة، عبر محرك مطابقة ذكي
           ونظام تبرعات وظيفية وتدريبية يصنع أثراً حقيقياً.
         </p>
-        <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+
+        <div className="relative mt-9 flex flex-wrap justify-center gap-3">
           <Link href="/jobs" className="btn-gold flex items-center gap-2">تصفّح الوظائف <ArrowLeft size={18} /></Link>
-          <Link href="/programs" className="rounded-lg border border-white/70 px-5 py-2 font-medium text-white transition hover:bg-white/10">
-            البرامج التدريبية
-          </Link>
+          <Link href="/programs" className="btn-ghost">البرامج التدريبية</Link>
         </div>
       </section>
 

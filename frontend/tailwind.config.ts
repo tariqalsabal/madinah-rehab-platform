@@ -28,8 +28,21 @@ const config: Config = {
         primary: { DEFAULT: "hsl(var(--primary))", foreground: "hsl(var(--primary-foreground))" },
         muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" },
       },
-      borderRadius: { lg: "0.75rem", md: "0.5rem", sm: "0.25rem" },
-      fontFamily: { sans: ["var(--font-cairo)", "system-ui", "sans-serif"] },
+      borderRadius: {
+        sm: "calc(var(--radius) - 4px)",
+        md: "calc(var(--radius) - 2px)",
+        lg: "var(--radius)",
+        xl: "calc(var(--radius) + 4px)",
+        "2xl": "calc(var(--radius) + 8px)",
+        "3xl": "calc(var(--radius) + 12px)",
+      },
+      // خط عربي هندسي حديث بخمسة أوزان — يصنع تراتباً بصرياً حقيقياً
+      fontFamily: { sans: ["var(--font-ibm)", "system-ui", "sans-serif"] },
+      boxShadow: {
+        brand: "0 4px 16px -2px rgb(19 97 56 / 0.08), 0 2px 6px -2px rgb(19 97 56 / 0.05)",
+        "brand-lg": "0 18px 40px -12px rgb(19 97 56 / 0.18), 0 6px 14px -6px rgb(19 97 56 / 0.08)",
+        gold: "0 10px 26px -6px rgb(215 167 36 / 0.5)",
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],
